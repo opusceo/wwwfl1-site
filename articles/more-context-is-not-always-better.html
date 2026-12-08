@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>More context is not always better — Erik Hošek</title>
+  <meta name="description" content="Always-on RAG hurt a 4B coding model on 12 spec-to-code tasks; prefix caching helped latency." />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="/">Erik Hošek</a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/articles/">Articles</a>
+        <a href="/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <header>
+      <h1>More context is not always better</h1>
+      <div class="meta">2026-12-08 · Colab Tesla T4 · Qwen3-4B + LoRA · 12 spec→code tasks</div>
+      <div class="cz-summary"><strong>CZ shrnutí:</strong> Malý kódovací model (4B) dostal vždycky do promptu vyhledané úryvky (RAG). Bez kontextu prošlo 6/12 úloh, s kontextem jen 2/12 a běh byl 2,5× pomalejší. Prefix caching ve vLLM ale zrychlil čas do prvního tokenu ~31×.</div>
+    </header>
+
+    <div class="prose">
+      <p>
+        <strong>RAG</strong> means retrieval-augmented generation: before the model answers, you search a knowledge base
+        and paste a few relevant snippets into the prompt. It often helps open-ended Q&amp;A.
+        I wanted to know whether <em>always</em> injecting those snippets helps a small coding model
+        on strict “spec → code” tasks.
+      </p>
+
+      <h2>Setup (plain terms)</h2>
+      <ul>
+        <li><strong>Model:</strong> Qwen3-4B with a small LoRA adapter (LoRA = a cheap fine-tune that adds a few trainable layers instead of retraining everything).</li>
+        <li><strong>Hardware:</strong> Google Colab GPU, Tesla T4.</li>
+        <li><strong>Server:</strong> vLLM (a fast open-source LLM server) with concurrency so several requests can share the GPU.</li>
+        <li><strong>Tasks:</strong> 12 programming problems written as a specification; the model must produce code that passes a checker.</li>
+        <li><strong>Two modes:</strong> <em>bare</em> (no retrieved text) vs <em>context</em> (always inject 4 retrieved chunks).</li>
+      </ul>
+
+      <h2>What the numbers said</h2>
+      <div class="callout">
+        <p><strong>Pass rate:</strong> bare <strong>6/12</strong> · always-on context <strong>2/12</strong>.</p>
+        <p><strong>Wall time:</strong> bare ~8.1 min · context ~20.5 min (~<strong>2.5× slower</strong>).</p>
+        <p>Four tasks that passed on the first try without context failed once context was forced in.</p>
+      </div>
+      <p>
+        Extra text that is only loosely related can distract a small model on structured tasks.
+        That pattern is sometimes called <em>context distraction</em>.
+      </p>
+
+      <h2>The other hypothesis did win: prefix caching</h2>
+      <p>
+        Many of these prompts share a long shared preamble (~3 400 tokens).
+        vLLM can compute that shared prefix once and reuse it (<strong>prefix caching</strong>).
+        Time-to-first-token (TTFT) dropped from about <strong>9.2 s to ~0.3 s</strong> — roughly <strong>30.9×</strong> faster
+        (the goal was anything above 1.5×).
+      </p>
+
+      <h2>What I’ll try next</h2>
+      <p>
+        <strong>Conditional RAG:</strong> try bare first; only retrieve after the checker fails,
+        and retrieve using the error message — not a generic dump of “maybe useful” text every time.
+      </p>
+      <p class="muted">
+        Earlier harness bugs (fake library stubs missing pieces of <code>torch</code>) had inflated “model failures.”
+        These numbers are from a cleaned second run after those stubs were fixed.
+      </p>
+    </div>
+
+    <section class="giscus-box" id="comments">
+      <h2 class="section-title">Discussion</h2>
+      <!-- GISCUS: replace data-repo-id and data-category-id after installing https://github.com/apps/giscus on opusceo/wwwfl1-site -->
+      <script src="https://giscus.app/client.js"
+        data-repo="opusceo/wwwfl1-site"
+        data-repo-id="REPLACE_WITH_GISCUS_REPO_ID"
+        data-category="Announcements"
+        data-category-id="REPLACE_WITH_GISCUS_CATEGORY_ID"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="dark"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+      </script>
+      <noscript>
+        <div class="giscus-placeholder">Enable JavaScript to load comments (Giscus / GitHub Discussions).</div>
+      </noscript>
+      <p class="muted" style="margin-top:0.8rem;font-size:0.85rem">
+        Comments use <a href="https://giscus.app" rel="noopener" target="_blank">Giscus</a> (GitHub Discussions).
+        Until the Giscus app is installed on this repo, the widget above stays inactive.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="/articles/">← All articles</a>
+      <a href="https://x.com/ErikOnAscend">@ErikOnAscend</a>
+    </div>
+  </footer>
+</body>
+</html>

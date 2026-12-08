@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Articles — Erik Hošek</title>
+  <meta name="description" content="Plain-language articles on Ascend NPU work, RAG, and coding models." />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="/">Erik Hošek</a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/articles/">Articles</a>
+        <a href="/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Articles</h1>
+    <p class="muted">Short, beginner-friendly write-ups from measured experiments. No hype numbers.</p>
+    <div class="card-list" style="margin-top:1.2rem">
+      <a class="card" href="/articles/python-not-npu-was-the-bottleneck.html">
+        <h2>Python, not the NPU, was the bottleneck</h2>
+        <div class="meta">2026-12-08</div>
+        <p>Porting a differentiable rasterizer from PyTorch loops to Ascend C — then SIMD, culling, and a training loop with zero Python.</p>
+      </a>
+      <a class="card" href="/articles/more-context-is-not-always-better.html">
+        <h2>More context is not always better</h2>
+        <div class="meta">2026-12-08</div>
+        <p>Always-on RAG hurt a 4B coding model on 12 spec-to-code tasks; prefix caching helped latency a lot.</p>
+      </a>
+      <a class="card" href="/articles/rag-depends-on-model-size.html">
+        <h2>Whether RAG distracts depends on model size</h2>
+        <div class="meta">2026-12-08</div>
+        <p>4B vs 30B on the same tasks with and without retrieved context.</p>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Articles</span>
+      <span><a href="https://github.com/opusceo/wwwfl1-site">Source</a></span>
+    </div>
+  </footer>
+</body>
+</html>

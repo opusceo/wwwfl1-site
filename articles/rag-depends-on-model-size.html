@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Whether RAG distracts depends on model size — Erik Hošek</title>
+  <meta name="description" content="Same 12 coding tasks: Qwen3-4B collapsed with context; a 30B coder stayed strong either way." />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="/">Erik Hošek</a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/articles/">Articles</a>
+        <a href="/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <header>
+      <h1>Whether RAG distracts depends on model size</h1>
+      <div class="meta">2026-12-08 · Ascend cloud block · same 12 tasks as the Colab run</div>
+      <div class="cz-summary"><strong>CZ shrnutí:</strong> Stejných 12 úloh. Malý 4B model s kontextem spadl z 6/12 na 2/12. Větší Qwen3-Coder-30B zvládl 11/12 s kontextem i bez něj — jen o něco pomalejší „prefill“.</div>
+    </header>
+
+    <div class="prose">
+      <p>
+        After the Colab result where always-on retrieval hurt a 4B model, I ran the <strong>same 12 spec→code tasks</strong>
+        on a larger coding model during an Ascend cloud session.
+      </p>
+
+      <h2>Side-by-side</h2>
+      <div class="callout">
+        <p><strong>Qwen3-4B + LoRA (Colab T4):</strong> bare 6/12 · with retrieved context 2/12.</p>
+        <p><strong>Qwen3-Coder-30B-A3B (Ascend cloud):</strong> bare <strong>11/12</strong> · with hybrid context engine also <strong>11/12</strong> (91.7%).</p>
+        <p>The only failure both ways was task 09 (checkpoint CPU offload). Context made prefill a bit slower (~10–15 s per task), but did not tank accuracy.</p>
+      </div>
+
+      <h2>Plain takeaway</h2>
+      <p>
+        “RAG helps” or “RAG hurts” is not a universal law. On this structured coding eval,
+        the small model got distracted; the larger coder shrugged and kept the same pass rate.
+        Policy should depend on model size and task type — not a single on/off switch.
+      </p>
+      <p>
+        Related write-up:
+        <a href="/articles/more-context-is-not-always-better.html">More context is not always better</a>
+        (the 4B numbers and the prefix-caching win).
+      </p>
+    </div>
+
+    <section class="giscus-box" id="comments">
+      <h2 class="section-title">Discussion</h2>
+      <script src="https://giscus.app/client.js"
+        data-repo="opusceo/wwwfl1-site"
+        data-repo-id="REPLACE_WITH_GISCUS_REPO_ID"
+        data-category="Announcements"
+        data-category-id="REPLACE_WITH_GISCUS_CATEGORY_ID"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="dark"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+      </script>
+      <p class="muted" style="margin-top:0.8rem;font-size:0.85rem">
+        Comments via Giscus. App install still required on <code>opusceo/wwwfl1-site</code>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="/articles/">← All articles</a>
+      <a href="https://x.com/ErikOnAscend">@ErikOnAscend</a>
+    </div>
+  </footer>
+</body>
+</html>
