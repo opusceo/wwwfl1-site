@@ -10,7 +10,7 @@
 <body>
   <header class="site-header">
     <div class="wrap nav">
-      <a class="brand" href="/">Erik Hošek</a>
+      <a class="brand" href="/">EH <span>/ lab notes</span></a>
       <nav class="nav-links">
         <a href="/">Home</a>
         <a href="/articles/">Articles</a>
@@ -19,12 +19,15 @@
     </div>
   </header>
 
-  <main class="wrap article">
+  <main class="article-shell article">
     <header>
+      <div class="exp-label">Experiment 01 · Ascend C</div>
       <h1>Python, not the NPU, was the bottleneck</h1>
       <div class="meta">2026-12-08 · Ascend 910 · CANN 9.0 · differentiable rasterizer</div>
       <div class="cz-summary"><strong>CZ shrnutí:</strong> Diferencovatelný rasterizér (3D trojúhelníky → pixely + gradienty pro učení) nejdřív v Pythonu/PyTorch na NPU vypadal pomalu. Čistý Ascend C kernel ukázal, že čip je v pořádku — brzdil ho Python a synchronizace s hostem. Pak SIMD, culling a celá trénovací smyčka bez jediného řádku Pythonu.</div>
     </header>
+
+    <svg class="plot-accent" viewBox="0 0 640 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 40 H640" stroke="currentColor" opacity="0.3"/><path d="M20 8 V40 M120 8 V40 M220 8 V40 M320 8 V40 M420 8 V40 M520 8 V40 M620 8 V40" stroke="currentColor" opacity="0.15"/><path d="M24 12 H96 V36 H24 Z" fill="#b33a1a" opacity="0.25" stroke="#b33a1a"/><path d="M124 28 H196 V36 H124 Z" fill="#1f5c4a" opacity="0.35" stroke="#1f5c4a"/><path d="M224 32 H296 V36 H224 Z" fill="#1f5c4a" opacity="0.7" stroke="#1f5c4a"/><text x="24" y="48" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor" opacity="0.55">PyTorch ~25ms → Ascend C 0.02ms (16²)</text></svg>
 
     <div class="prose">
       <p>
@@ -47,14 +50,9 @@
         Rewriting the rasterize step as a pure C++ / <strong>Ascend C</strong> kernel on 32 AI Vector cores
         matched an FP64 CPU reference to about <strong>1e-7</strong> error (0 triangle-ID mismatches).
       </p>
-      <div class="callout">
-        <p>Latency of the rasterize forward alone:</p>
-        <ul>
-          <li>16×16 → <strong>0.021 ms</strong></li>
-          <li>128×128 → 0.098 ms</li>
-          <li>512×512 → <strong>1.22 ms</strong> (&gt;817 FPS for that step)</li>
-        </ul>
-        <p>Compared with the ~25 ms Python path at 16×16, that is roughly three orders of magnitude less overhead for this step.</p>
+      <div class="key-finding">
+        <div class="kf-label">Key finding</div>
+        <p>Rasterize forward alone: 16×16 → <strong>0.021 ms</strong>; 128×128 → 0.098 ms; 512×512 → <strong>1.22 ms</strong> (&gt;817 FPS for that step). Versus ~25 ms Python at 16×16 — roughly three orders of magnitude less overhead for this step.</p>
       </div>
       <p class="muted">
         Fairness note: the Ascend C timings here measure the rasterize forward kernel;
@@ -67,11 +65,16 @@
         After a SIMD rewrite (one instruction processes a tile of numbers; data laid out as structure-of-arrays),
         at <strong>1024×1024</strong>:
       </p>
-      <ul>
-        <li>End-to-end: about <strong>4.82 → 0.111 ms</strong> (~<strong>43.4×</strong>).</li>
-        <li>On-chip kernel time: ~52.9× (vector units ~73% busy).</li>
-        <li>Still matching the FP64 reference (~1e-7).</li>
-      </ul>
+      <table class="data-table">
+        <thead>
+          <tr><th>Metric @ 1024²</th><th>Before</th><th>After SIMD</th><th>Speedup</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>End-to-end</td><td class="num">~4.82 ms</td><td class="num">0.111 ms</td><td class="num">~43.4×</td></tr>
+          <tr><td>On-chip kernel</td><td class="num">~4795 µs</td><td class="num">~90.7 µs</td><td class="num">~52.9×</td></tr>
+          <tr><td>FP64 match</td><td class="num">—</td><td class="num">~1e-7</td><td class="num">PASS</td></tr>
+        </tbody>
+      </table>
       <p>Small resolutions barely moved — fixed launch/sync overhead (~20 µs) dominated. Optimize the part the profiler says is hot.</p>
 
       <h2>Act 4 — Culling, gradients, and a training loop</h2>
@@ -80,10 +83,12 @@
         <li><strong>Differentiable interpolate</strong> forward+backward: gradcheck vs CPU FP64 finite differences <strong>PASS</strong> (error 0.0 on that check).</li>
         <li><strong>60-step Adam</strong> entirely in C++17 + Ascend C at 128×128: loss 0.0271 → 0.0000133 (~2038×), 60 steps in ~4.7 ms.</li>
       </ul>
-      <p>
-        Milestone for the evening: a full differentiable path that can train on the NPU
-        <strong>without a single line of Python in the hot loop</strong>.
-      </p>
+      <div class="callout">
+        <p>
+          Milestone for the evening: a full differentiable path that can train on the NPU
+          <strong>without a single line of Python in the hot loop</strong>.
+        </p>
+      </div>
 
       <h2>What’s next (no chip numbers yet)</h2>
       <p>

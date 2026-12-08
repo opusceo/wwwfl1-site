@@ -10,7 +10,7 @@
 <body>
   <header class="site-header">
     <div class="wrap nav">
-      <a class="brand" href="/">Erik Hošek</a>
+      <a class="brand" href="/">EH <span>/ lab notes</span></a>
       <nav class="nav-links">
         <a href="/">Home</a>
         <a href="/articles/">Articles</a>
@@ -19,12 +19,15 @@
     </div>
   </header>
 
-  <main class="wrap article">
+  <main class="article-shell article">
     <header>
+      <div class="exp-label">Experiment 03 · scale</div>
       <h1>Whether RAG distracts depends on model size</h1>
       <div class="meta">2026-12-08 · Ascend cloud block · same 12 tasks as the Colab run</div>
       <div class="cz-summary"><strong>CZ shrnutí:</strong> Stejných 12 úloh. Malý 4B model s kontextem spadl z 6/12 na 2/12. Větší Qwen3-Coder-30B zvládl 11/12 s kontextem i bez něj — jen o něco pomalejší „prefill“.</div>
     </header>
+
+    <svg class="plot-accent" viewBox="0 0 640 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="40" y="8" width="28" height="32" fill="#b33a1a" opacity="0.85"/><rect x="80" y="28" width="28" height="12" fill="#b33a1a" opacity="0.45"/><rect x="200" y="6" width="28" height="34" fill="#1f5c4a" opacity="0.85"/><rect x="240" y="6" width="28" height="34" fill="#1f5c4a" opacity="0.55"/><path d="M0 40 H640" stroke="currentColor" opacity="0.35"/><text x="40" y="48" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor" opacity="0.6">4B bare</text><text x="200" y="48" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor" opacity="0.6">30B either way</text></svg>
 
     <div class="prose">
       <p>
@@ -33,10 +36,23 @@
       </p>
 
       <h2>Side-by-side</h2>
+      <div class="key-finding">
+        <div class="kf-label">Key finding</div>
+        <p>Qwen3-4B + LoRA: bare <strong>6/12</strong>, with context <strong>2/12</strong>. Qwen3-Coder-30B-A3B: <strong>11/12</strong> either way (91.7%). Context only slowed prefill a bit — it did not tank accuracy.</p>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr><th>Model</th><th>Bare</th><th>With context</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Qwen3-4B + LoRA</td><td class="num">6/12</td><td class="num">2/12</td><td>Distracted</td></tr>
+          <tr><td>Qwen3-Coder-30B-A3B</td><td class="num">11/12</td><td class="num">11/12</td><td>Stable (slower prefill)</td></tr>
+        </tbody>
+      </table>
+
       <div class="callout">
-        <p><strong>Qwen3-4B + LoRA (Colab T4):</strong> bare 6/12 · with retrieved context 2/12.</p>
-        <p><strong>Qwen3-Coder-30B-A3B (Ascend cloud):</strong> bare <strong>11/12</strong> · with hybrid context engine also <strong>11/12</strong> (91.7%).</p>
-        <p>The only failure both ways was task 09 (checkpoint CPU offload). Context made prefill a bit slower (~10–15 s per task), but did not tank accuracy.</p>
+        <p>The only failure both ways on the 30B run was task 09 (checkpoint CPU offload). Context made prefill ~10–15 s slower per task.</p>
       </div>
 
       <h2>Plain takeaway</h2>

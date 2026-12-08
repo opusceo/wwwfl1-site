@@ -10,7 +10,7 @@
 <body>
   <header class="site-header">
     <div class="wrap nav">
-      <a class="brand" href="/">Erik Hošek</a>
+      <a class="brand" href="/">EH <span>/ lab notes</span></a>
       <nav class="nav-links">
         <a href="/">Home</a>
         <a href="/articles/">Articles</a>
@@ -19,12 +19,15 @@
     </div>
   </header>
 
-  <main class="wrap article">
+  <main class="article-shell article">
     <header>
+      <div class="exp-label">Experiment 02 · RAG</div>
       <h1>More context is not always better</h1>
       <div class="meta">2026-12-08 · Colab Tesla T4 · Qwen3-4B + LoRA · 12 spec→code tasks</div>
       <div class="cz-summary"><strong>CZ shrnutí:</strong> Malý kódovací model (4B) dostal vždycky do promptu vyhledané úryvky (RAG). Bez kontextu prošlo 6/12 úloh, s kontextem jen 2/12 a běh byl 2,5× pomalejší. Prefix caching ve vLLM ale zrychlil čas do prvního tokenu ~31×.</div>
     </header>
+
+    <svg class="plot-accent" viewBox="0 0 640 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 40 H640" stroke="currentColor" stroke-width="1" opacity="0.35"/><path d="M0 24 H640" stroke="currentColor" stroke-width="1" opacity="0.2" stroke-dasharray="3 5"/><path d="M8 36 L70 30 L130 32 L200 18 L270 22 L340 10 L410 14 L480 6 L560 12 L632 4" stroke="#b33a1a" stroke-width="2" fill="none"/><path d="M8 38 L70 34 L130 35 L200 28 L270 29 L340 22 L410 24 L480 18 L560 20 L632 16" stroke="#1f5c4a" stroke-width="1.5" fill="none" opacity="0.7"/></svg>
 
     <div class="prose">
       <p>
@@ -44,23 +47,35 @@
       </ul>
 
       <h2>What the numbers said</h2>
-      <div class="callout">
-        <p><strong>Pass rate:</strong> bare <strong>6/12</strong> · always-on context <strong>2/12</strong>.</p>
-        <p><strong>Wall time:</strong> bare ~8.1 min · context ~20.5 min (~<strong>2.5× slower</strong>).</p>
-        <p>Four tasks that passed on the first try without context failed once context was forced in.</p>
+      <div class="key-finding">
+        <div class="kf-label">Key finding</div>
+        <p>Bare passed <strong>6/12</strong>. Always-on context passed <strong>2/12</strong> and ran ~<strong>2.5× slower</strong> (8.1 vs 20.5 min). Four tasks that passed first-try without context failed once context was forced in.</p>
       </div>
+
+      <table class="data-table">
+        <thead>
+          <tr><th>Mode</th><th>Pass</th><th>Wall time</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Bare (no RAG)</td><td class="num">6/12</td><td class="num">~8.1 min</td><td>Baseline</td></tr>
+          <tr><td>Always-on context</td><td class="num">2/12</td><td class="num">~20.5 min</td><td>Context distraction</td></tr>
+        </tbody>
+      </table>
+
       <p>
         Extra text that is only loosely related can distract a small model on structured tasks.
         That pattern is sometimes called <em>context distraction</em>.
       </p>
 
       <h2>The other hypothesis did win: prefix caching</h2>
-      <p>
-        Many of these prompts share a long shared preamble (~3 400 tokens).
-        vLLM can compute that shared prefix once and reuse it (<strong>prefix caching</strong>).
-        Time-to-first-token (TTFT) dropped from about <strong>9.2 s to ~0.3 s</strong> — roughly <strong>30.9×</strong> faster
-        (the goal was anything above 1.5×).
-      </p>
+      <div class="callout">
+        <p>
+          Many of these prompts share a long shared preamble (~3 400 tokens).
+          vLLM can compute that shared prefix once and reuse it (<strong>prefix caching</strong>).
+          Time-to-first-token (TTFT) dropped from about <strong>9.2 s to ~0.3 s</strong> — roughly <strong>30.9×</strong> faster
+          (the goal was anything above 1.5×).
+        </p>
+      </div>
 
       <h2>What I’ll try next</h2>
       <p>
