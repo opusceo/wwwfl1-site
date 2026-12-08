@@ -10,7 +10,7 @@
 <body>
   <header class="site-header">
     <div class="wrap nav">
-      <a class="brand" href="/">Erik Hošek</a>
+      <a class="brand" href="/">EH <span>/ lab notes</span></a>
       <nav class="nav-links">
         <a href="/">Home</a>
         <a href="/articles/">Articles</a>
@@ -21,45 +21,84 @@
 
   <main class="wrap">
     <section class="hero">
-      <h1>Learning in public on Ascend NPUs</h1>
-      <p>
-        I train and measure AI systems — mostly coding models and differentiable graphics —
-        on Huawei Ascend accelerators (NPUs). Here I write the lessons in plain English:
-        what I tried, what the numbers said, and what I changed next.
-      </p>
-      <div class="badges">
-        <a class="badge" href="https://x.com/ErikOnAscend" rel="noopener" target="_blank">X · @ErikOnAscend</a>
-        <a class="badge" href="https://github.com/opusceo" rel="noopener" target="_blank">GitHub · opusceo</a>
-        <a class="badge" href="https://huggingface.co/Eriuk1993" rel="noopener" target="_blank">Hugging Face · Eriuk1993</a>
+      <svg class="hero-art" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="218" height="158" stroke="currentColor" stroke-width="1.5" opacity="0.35"/><path d="M18 128 L48 96 L78 108 L108 62 L138 78 L168 34 L202 48" stroke="#b33a1a" stroke-width="2.2" fill="none"/><path d="M18 128 L48 96 L78 108 L108 62 L138 78 L168 34 L202 48" stroke="#1f5c4a" stroke-width="2.2" fill="none" transform="translate(0,14)" opacity="0.55"/><g stroke="currentColor" stroke-width="1" opacity="0.35"><path d="M18 40 H202"/><path d="M18 70 H202"/><path d="M18 100 H202"/><path d="M58 20 V140"/><path d="M98 20 V140"/><path d="M138 20 V140"/><path d="M178 20 V140"/></g><circle cx="202" cy="48" r="3.5" fill="#b33a1a"/><text x="18" y="28" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor" opacity="0.7">EXP · TRACE</text></svg>
+      <div class="hero-kicker">Lab notebook · public experiments</div>
+      <h1>Erik Hošek</h1>
+      <p class="hero-pitch">Training AI and making models fast on Huawei Ascend NPUs — measured lessons, written plainly.</p>
+      <div class="hero-meta">
+        <a class="link-chip" href="https://x.com/ErikOnAscend" rel="noopener" target="_blank">X · @ErikOnAscend</a>
+        <a class="link-chip" href="https://github.com/opusceo" rel="noopener" target="_blank">GitHub · opusceo</a>
+        <a class="link-chip" href="https://huggingface.co/Eriuk1993" rel="noopener" target="_blank">HF · Eriuk1993</a>
       </div>
     </section>
 
-    <h2 class="section-title">Latest notes</h2>
-    <div class="card-list">
-      <a class="card" href="/articles/python-not-npu-was-the-bottleneck.html">
-        <h2>Python, not the NPU, was the bottleneck</h2>
-        <div class="meta">2026-12-08 · Ascend C · differentiable rasterizer</div>
-        <p>A PyTorch-loop rasterizer on Ascend looked “slow.” A native Ascend C kernel showed the chip was fine — the host language was the tax.</p>
-        <div class="cz-line">CZ: Úzkým hrdlem nebyl čip Ascend, ale Python kolem něj.</div>
+    <div class="section-head">
+      <h2>Experiments</h2>
+      <span class="hint">Newest first</span>
+    </div>
+
+    <div class="exp-grid">
+      <a class="exp-card" href="/articles/python-not-npu-was-the-bottleneck.html">
+        <div class="exp-num">01</div>
+        <div class="exp-body">
+          <div class="exp-meta">
+            <span>2026-12-08</span>
+            <span class="tag">Ascend C</span>
+            <span class="tag">rasterizer</span>
+            <span class="tag">SIMD</span>
+          </div>
+          <h3>Python, not the NPU, was the bottleneck</h3>
+          <p class="exp-blurb">A PyTorch-loop rasterizer on Ascend looked “slow.” A native Ascend C kernel showed the chip was fine — the host language was the tax.</p>
+          <div class="cz-line">CZ: Úzkým hrdlem nebyl čip Ascend, ale Python kolem něj.</div>
+        </div>
+        <div class="exp-stat">
+          <div class="num">43×</div>
+          <span class="label">SIMD speedup @ 1024²</span>
+        </div>
       </a>
-      <a class="card" href="/articles/more-context-is-not-always-better.html">
-        <h2>More context is not always better</h2>
-        <div class="meta">2026-12-08 · RAG · Qwen3-4B</div>
-        <p>Always injecting retrieved snippets into a 4B coding model hurt pass rate and made runs slower. Prefix caching, though, paid off massively.</p>
-        <div class="cz-line">CZ: Vždycky přidat RAG kontext malému modelu pomohlo méně než nic — naopak uškodilo.</div>
+
+      <a class="exp-card" href="/articles/more-context-is-not-always-better.html">
+        <div class="exp-num">02</div>
+        <div class="exp-body">
+          <div class="exp-meta">
+            <span>2026-12-08</span>
+            <span class="tag">RAG</span>
+            <span class="tag">Qwen3-4B</span>
+            <span class="tag">vLLM</span>
+          </div>
+          <h3>More context is not always better</h3>
+          <p class="exp-blurb">Always injecting retrieved snippets into a 4B coding model hurt pass rate and made runs slower. Prefix caching, though, paid off massively.</p>
+          <div class="cz-line">CZ: Vždycky přidat RAG kontext malému modelu pomohlo méně než nic — naopak uškodilo.</div>
+        </div>
+        <div class="exp-stat">
+          <div class="num">6→2</div>
+          <span class="label">pass /12 with always-on RAG</span>
+        </div>
       </a>
-      <a class="card" href="/articles/rag-depends-on-model-size.html">
-        <h2>Whether RAG distracts depends on model size</h2>
-        <div class="meta">2026-12-08 · RAG · Qwen3-4B vs 30B</div>
-        <p>Same 12 spec-to-code tasks. The 4B model collapsed with context; a 30B coder stayed at 11/12 either way.</p>
-        <div class="cz-line">CZ: Stejný RAG experiment, jiná velikost modelu — úplně jiný výsledek.</div>
+
+      <a class="exp-card" href="/articles/rag-depends-on-model-size.html">
+        <div class="exp-num">03</div>
+        <div class="exp-body">
+          <div class="exp-meta">
+            <span>2026-12-08</span>
+            <span class="tag">RAG</span>
+            <span class="tag">4B vs 30B</span>
+          </div>
+          <h3>Whether RAG distracts depends on model size</h3>
+          <p class="exp-blurb">Same 12 spec-to-code tasks. The 4B model collapsed with context; a 30B coder stayed at 11/12 either way.</p>
+          <div class="cz-line">CZ: Stejný RAG experiment, jiná velikost modelu — úplně jiný výsledek.</div>
+        </div>
+        <div class="exp-stat">
+          <div class="num">11/12</div>
+          <span class="label">30B with or without context</span>
+        </div>
       </a>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <span>Preview site · domain switch to wwwfl1.com comes later</span>
+      <span>Preview · wwwfl1.com later</span>
       <span><a href="https://github.com/opusceo/wwwfl1-site">Source</a></span>
     </div>
   </footer>
